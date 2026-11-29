@@ -6,7 +6,7 @@
 <style>
 :root{--bg:#fff;--card:#f5f5f6;--card2:#e8e8eb;--fg:#111113;--mut:#6b6b73;--ln:#e6e6ea}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html{color-scheme:light}
-body{margin:0;min-height:100vh;background:var(--bg);color:var(--fg);font:16px/1.5 "Noto Sans KR",-apple-system,"Apple SD Gothic Neo",sans-serif;padding:max(20px,env(safe-area-inset-top)) 16px calc(250px + env(safe-area-inset-bottom));max-width:640px;margin:auto;-webkit-font-smoothing:antialiased}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--fg);font:16px/1.5 "Noto Sans KR",-apple-system,"Apple SD Gothic Neo",sans-serif;padding:max(20px,env(safe-area-inset-top)) 16px calc(40px + env(safe-area-inset-bottom));max-width:640px;margin:auto;-webkit-font-smoothing:antialiased}
 h1{font-size:24px;font-weight:800;text-align:center;margin:8px 0 2px;letter-spacing:.02em}
 .sub{text-align:center;color:var(--mut);margin:0 0 18px;font-size:11px;letter-spacing:.3em}
 .seg{display:flex;background:var(--card);border-radius:14px;padding:4px;margin-bottom:14px;gap:4px}
@@ -29,10 +29,12 @@ input:focus{outline:2px solid #111;outline-offset:-1px}
 input[type=range]{width:100%;padding:0;border:0;background:none;accent-color:#111}
 input[type=checkbox]{width:auto;accent-color:#111}.nm{width:100%}.tm{width:84px;text-align:center;padding:10px 6px}
 .gr .nm{font-weight:700}
-#bar{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));max-width:620px;margin:auto;background:rgba(255,255,255,.98);border:1px solid var(--ln);border-radius:26px;padding:14px 16px;box-shadow:0 12px 40px rgba(0,0,0,.2);max-height:66vh;overflow-y:auto}
+#bar{position:fixed;inset:0;z-index:50;background:#fff;padding:0 16px calc(28px + env(safe-area-inset-bottom));overflow-y:auto;-webkit-overflow-scrolling:touch}
+#bh{position:sticky;top:0;z-index:5;background:#fff;margin:0 -16px;padding:max(14px,env(safe-area-inset-top)) 16px 10px;border-bottom:1px solid var(--ln)}
 #bar[hidden],[hidden]{display:none!important}
 .top{display:flex;align-items:center;gap:12px}.top b{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.pp{width:48px;height:48px;border-radius:50%;border:0;background:var(--fg);color:#fff;font-size:17px}
+.pp{width:54px;height:54px;border-radius:50%;border:0;background:var(--fg);color:#fff;font-size:19px;flex:none}
+.top b{font-size:18px}
 .chips{display:flex;gap:6px;justify-content:space-between;align-items:center}
 .chips .gh{flex:1;padding-left:4px;padding-right:4px}
 summary{color:var(--fg);font-size:14px;margin:8px 0;cursor:pointer}
@@ -50,13 +52,19 @@ summary{color:var(--fg);font-size:14px;margin:8px 0;cursor:pointer}
 #tl{position:relative;cursor:pointer}
 .dd{border-top:1px solid var(--ln)}.dd:first-child{border-top:0}.dh{padding:15px 0;cursor:pointer;list-style:none;font-weight:700}.dh::-webkit-details-marker{display:none}.dh::after{content:"+";float:right;color:var(--mut);font-size:20px;line-height:1}.dd[open] .dh::after{content:"−"}
 .x{border:0;background:var(--card2);color:var(--fg);width:36px;height:36px;border-radius:50%;font-size:14px;flex:none}
-#tools>summary{background:var(--card2);border-radius:12px;padding:12px 14px;text-align:center;margin-top:12px;list-style:none}
+#tools>summary{background:#111;color:#fff;border-radius:14px;padding:15px 14px;text-align:center;margin:14px 0 4px;list-style:none;font-weight:700;font-size:15px}
 #tools>summary::-webkit-details-marker{display:none}
-#tools>summary::after{content:" ▾ 펼치기"}#tools[open]>summary::after{content:" ▴ 접기"}
+#tools>summary::after{content:"연습도구 펼치기"}#tools[open]>summary::after{content:"연습도구 접기"}
 .gh.on{background:var(--fg);color:#fff}
-.pin{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:#f59e0b}
-.pin::before{content:"";position:absolute;top:-2px;left:-3px;width:8px;height:8px;border-radius:50%;background:#f59e0b}
-.rb{position:absolute;height:5px;border-radius:3px}
+#mk{position:relative;height:26px;margin:8px 8px 0;--h:26px}
+.smk{position:absolute;left:-8px;top:0;height:24px;padding:0 10px;border:0;border-radius:12px;background:var(--card2);color:var(--fg);font-size:12px;font-weight:700}
+.pin{position:absolute;top:0;width:28px;height:24px;margin-left:-14px;border:0;background:none;padding:0}
+.pin::before{content:"";position:absolute;left:9px;top:2px;width:10px;height:10px;border-radius:50%;background:#f59e0b}
+.pin::after{content:"";position:absolute;left:13px;top:12px;width:2px;height:calc(var(--h) - 12px);background:#f59e0b;opacity:.7}
+.rb{position:absolute;height:8px;min-width:12px;border:0;padding:0;border-radius:4px}
+.rb::before{content:"";position:absolute;left:0;right:0;top:-7px;bottom:-7px}
+#sl{margin:6px 0 4px;height:30px}
+#sk .gh{font-size:14px;padding:13px 4px}
 .gems{display:flex;flex-wrap:wrap;gap:5px;padding:2px 0 10px}.gems span{display:inline-flex}
 .pop{animation:pop .7s}@keyframes pop{0%{transform:scale(0) rotate(-40deg)}70%{transform:scale(1.5) rotate(8deg)}100%{transform:scale(1)}}
 #cd{position:fixed;inset:0;margin:auto;width:170px;height:170px;border-radius:50%;background:#111;color:#fff;font-size:96px;font-weight:800;display:flex;align-items:center;justify-content:center;z-index:60;box-shadow:0 10px 40px rgba(0,0,0,.35);animation:beat 1s infinite}
@@ -125,29 +133,28 @@ summary{color:var(--fg);font-size:14px;margin:8px 0;cursor:pointer}
 </section>
 
 <div id="bar" hidden>
-  <div class="top"><button class="pp" id="pp">▶</button><b id="bt"></b><span class="mut" id="tm"></span><button class="x" id="bx" title="재생 닫기">✕</button></div>
-  <div id="mk" style="position:relative;height:0;margin:8px 8px 0"></div>
-  <input type="range" id="sl" min="0" max="1000" value="0" style="margin:6px 0 4px">
-  <div class="chips"><button class="gh sm" data-p="0">처음</button><button class="gh sm" data-p=".25">1/4</button><button class="gh sm" data-p=".5">중간</button><button class="gh sm" data-p=".75">3/4</button><button class="gh sm" data-p=".92">끝부분</button></div>
-  <div class="chips" id="sk" style="margin-top:8px;justify-content:center;gap:12px"><button class="gh" data-d="-10">◀ 10초</button><button class="gh" data-d="10">10초 ▶</button></div>
-  <details id="tools"><summary>연습 도구 (속도 · 책갈피 · 반복)</summary>
-    <div class="mut">재생 속도</div>
-    <div class="chips" id="spd" style="gap:6px;margin:4px 0 10px"><button class="gh sm" data-sp="0.7">0.7×</button><button class="gh sm" data-sp="0.8">0.8×</button><button class="gh sm" data-sp="0.9">0.9×</button><button class="gh sm" data-sp="1">1×</button><button class="gh sm" data-sp="1.1">1.1×</button></div>
-    <div class="mut">반복 횟수 (구간을 누르면 이 횟수만큼 반복)</div>
-    <div class="rw"><button class="gh sm" id="rmn">−</button><input type="number" id="rn" value="1" min="1" max="99" style="width:64px;text-align:center"><button class="gh sm" id="rpl">+</button>
-      <span class="chips" id="rq" style="gap:5px"><button class="gh sm" data-n="3">3</button><button class="gh sm" data-n="5">5</button><button class="gh sm" data-n="10">10</button><button class="gh sm" data-n="20">20</button><button class="gh sm" data-n="30">30</button></span></div>
-    <div class="rw"><button class="gh sm" id="rall">곡 처음부터</button><button class="gh sm" id="rstop" hidden>⏹ 반복 중지</button><span class="mut" id="rp"></span></div>
-    <div class="mut" style="margin-top:14px"><b style="color:var(--fg)">책갈피</b> · 누르면 그 위치부터 바로 재생돼요</div>
+  <div id="bh">
+    <div class="top"><button class="pp" id="pp">▶</button><b id="bt"></b><span class="mut" id="tm"></span><button class="x" id="bx" title="재생 닫기">✕</button></div>
+    <div id="mk"></div>
+    <input type="range" id="sl" min="0" max="1000" value="0">
+    <div class="chips" id="sk"><button class="gh" data-d="-10">10초 전</button><button class="gh" data-d="-5">5초 전</button><button class="gh" data-d="5">5초 후</button><button class="gh" data-d="10">10초 후</button></div>
+    <div class="rw" style="justify-content:center;margin:8px 0 0"><span class="mut" id="rp"></span><button class="gh sm" id="rstop" hidden>반복 중지</button></div>
+  </div>
+  <details id="tools" open><summary></summary>
+    <div class="mut" style="margin-top:14px">재생 속도</div>
+    <div class="chips" id="spd" style="gap:6px;margin:6px 0 4px"><button class="gh sm" data-sp="0.7">0.7×</button><button class="gh sm" data-sp="0.8">0.8×</button><button class="gh sm" data-sp="0.9">0.9×</button><button class="gh sm" data-sp="1">1×</button><button class="gh sm" data-sp="1.1">1.1×</button></div>
+    <div class="mut" style="margin-top:18px"><b style="color:var(--fg)">책갈피</b> · 누르면 그 위치부터 바로 재생돼요</div>
     <div class="rw"><button class="gh sm" id="bma">+ 현재 위치에 책갈피 추가</button></div>
     <div id="bml"></div>
-    <div class="mut" style="margin-top:14px"><b style="color:var(--fg)">구간 반복</b> · 누르면 3·2·1 후 위 반복 횟수만큼 반복해요</div>
+    <div class="mut" style="margin-top:18px"><b style="color:var(--fg)">구간 반복</b> · 누르면 3·2·1 후 아래 횟수만큼 반복해요</div>
+    <div class="chips" id="rq" style="gap:6px;margin:8px 0"><span class="mut" style="flex:none;margin-right:4px">반복 횟수</span><button class="gh" data-n="5">5</button><button class="gh" data-n="10">10</button><button class="gh" data-n="20">20</button><button class="gh" data-n="30">30</button></div>
     <div class="rw"><button class="gh sm" id="rmk">+ 구간반복 만들기</button></div>
     <div id="rmp" hidden>
       <div class="rw"><button class="gh sm" id="rsa">시작 지정</button><button class="gh sm" id="rse">끝 지정</button><span class="mut" id="rpv"></span></div>
       <div class="rw"><button class="gh sm on" id="rsv2">저장</button><button class="gh sm" id="rcn">취소</button></div>
     </div>
     <div id="rgl"></div>
-    <div class="mut" style="margin-top:8px">반복을 10·20·30회 채우면 다이아를 받아요. 구간은 재생바 위에 색 선으로, 책갈피는 주황 점으로 표시돼요.</div>
+    <div class="mut" style="margin-top:8px">반복을 10·20·30회 채우면 다이아를 받아요. 재생바 위의 주황 점(책갈피)이나 색 선(구간)을 눌러도 바로 시작돼요. 왼쪽 끝 '처음'을 누르면 곡 처음부터 재생해요.</div>
   </details>
 </div>
 <div id="rc" hidden><div class="rcb" id="rcb"></div></div>
@@ -249,7 +256,7 @@ $('#ul').onclick=async e=>{
 const au=$('#au');
 const blobs={};
 async function play(s){
-  cur=s;$('#bt').textContent=s.name;$('#bar').hidden=false;cancelRep();mkp=null;renderBm();track(s,'plays');
+  cur=s;$('#bt').textContent=s.name;$('#bar').hidden=false;lockBody(true);cancelRep();mkp=null;renderBm();track(s,'plays');
   if(s.store==='fs'){
     const bk=(s.col||'songs')+s.id;if(!blobs[bk]){
       $('#tm').textContent='불러오는 중…';
@@ -266,7 +273,6 @@ au.ontimeupdate=()=>{if(!cur)return;$('#sl').value=au.currentTime/cur.dur*1000;$
 au.onplay=()=>$('#pp').textContent='⏸';au.onpause=()=>$('#pp').textContent='▶';
 $('#sl').oninput=e=>{if(cur)au.currentTime=e.target.value/1000*cur.dur};
 $('#pp').onclick=()=>au.paused?au.play():au.pause();
-$('#bar').querySelector('.chips').onclick=e=>{const b=e.target.closest('button');if(b&&cur)au.currentTime=+b.dataset.p*cur.dur};
 
 /* 연습 도구: 속도 · 구간 책갈피 · 반복 · 다이아 · 월간 정리 (기록은 각자 폰에 저장) */
 const LS=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
@@ -292,13 +298,15 @@ $('#gm').onclick=e=>{if(e.target.closest('#rcopen'))openRecap(mk(Date.now()))};
 function award(c){gems.push({c,t:Date.now(),n:cur?cur.name:''});LSset('gems_sun',gems);renderGems(true);toast(`${GC[c][2]} 다이아 획득! `,3800)}
 
 /* 재생 닫기 / 속도 / ±10초 / 반복 횟수 */
-$('#bx').onclick=()=>{cancelRep();au.pause();cur=null;$('#bar').hidden=true};
+function lockBody(v){document.body.style.overflow=v?'hidden':''}
+$('#bx').onclick=()=>{cancelRep();au.pause();cur=null;$('#bar').hidden=true;lockBody(false)};
 function markSpd(){document.querySelectorAll('#spd button').forEach(b=>b.classList.toggle('on',+b.dataset.sp===spd))}
 $('#spd').onclick=e=>{const b=e.target.closest('button');if(!b)return;spd=+b.dataset.sp;au.defaultPlaybackRate=spd;au.playbackRate=spd;markSpd()};
 $('#sk').onclick=e=>{const b=e.target.closest('button');if(!b||!cur)return;au.currentTime=Math.max(0,Math.min(cur.dur,au.currentTime+(+b.dataset.d)))};
-const setN=v=>$('#rn').value=Math.max(1,Math.min(99,v||1));
-$('#rmn').onclick=()=>setN(+$('#rn').value-1);$('#rpl').onclick=()=>setN(+$('#rn').value+1);
-$('#rq').onclick=e=>{const b=e.target.closest('button');if(b)setN(+b.dataset.n)};
+let repN=5;
+function markN(){document.querySelectorAll('#rq button').forEach(b=>b.classList.toggle('on',+b.dataset.n===repN))}
+$('#rq').onclick=e=>{const b=e.target.closest('button');if(b){repN=+b.dataset.n;markN()}};
+markN();
 
 /* 책갈피(한 지점) + 구간반복(시작~끝) */
 const rk=r=>r.a+'_'+r.b,now1=()=>Math.round(au.currentTime*10)/10;
@@ -309,16 +317,22 @@ function renderBm(){
   $('#rmp').hidden=!mkp;prevMk();renderMk();
 }
 function prevMk(){if(!mkp)return;const{a,b}=mkp;$('#rpv').textContent=`시작 ${a!=null?fmt(a):'-'} · 끝 ${b!=null?fmt(b):'-'}`+(a!=null&&b!=null?`  → (${fmt(a)}~${fmt(b)})`:'')}
-/* 재생바 위 표시: 책갈피=주황 점, 구간=색 선 */
+/* 재생바 위 표시: 처음 마크 · 책갈피(주황 점) · 구간(색 선) — 모두 눌러서 바로 시작 */
 function renderMk(){
   const el=$('#mk'),d=cur&&cur.dur;
-  if(!d){el.style.height='0';el.innerHTML='';return}
+  if(!d){el.innerHTML='';el.style.height='26px';return}
   const bl=bms[cur.id]||[],rl=(rgs[cur.id]||[]).slice().sort((x,y)=>x.a-y.a),rows=[];
   const bars=rl.map(r=>{let k=rows.findIndex(e=>e<=r.a);if(k<0){k=rows.length;rows.push(0)}rows[k]=r.b;
-    return`<div class="rb" style="left:${r.a/d*100}%;width:${Math.max(.8,(r.b-r.a)/d*100)}%;top:${14+k*8}px;background:${RC[r.c%6]}"></div>`}).join('');
-  el.style.height=(bl.length||rl.length)?(14+Math.max(1,rows.length)*8)+'px':'0';
-  el.innerHTML=bl.map(b=>`<div class="pin" style="left:${b.t/d*100}%"></div>`).join('')+bars;
+    return`<button class="rb" data-rb="${rk(r)}" title="${esc(r.name||'')}" style="left:${r.a/d*100}%;width:${Math.max(2,(r.b-r.a)/d*100)}%;top:${30+k*14}px;background:${RC[r.c%6]}"></button>`}).join('');
+  const h=rows.length?30+rows.length*14:26;el.style.height=h+'px';el.style.setProperty('--h',h+'px');
+  el.innerHTML='<button class="smk" data-s="1">⏮ 처음</button>'+bl.map(b=>`<button class="pin" data-pb="${b.t}" title="${esc(b.name)}" style="left:${b.t/d*100}%"></button>`).join('')+bars;
 }
+$('#mk').onclick=e=>{
+  const b=e.target.closest('button');if(!b||!cur)return;
+  if(b.dataset.s){cancelRep();au.currentTime=0;au.play()}
+  else if(b.dataset.pb!==undefined){cancelRep();au.currentTime=+b.dataset.pb;au.play()}
+  else if(b.dataset.rb){const r=(rgs[cur.id]||[]).find(v=>rk(v)===b.dataset.rb);if(r)startAt(r.a,r.b)}
+};
 $('#bma').onclick=()=>{
   if(!cur)return;const t=now1(),l=bms[cur.id]=bms[cur.id]||[];
   if(l.some(b=>b.t===t))return toast('이미 있는 위치예요');
@@ -355,11 +369,10 @@ $('#rgl').onchange=e=>{
   const i=e.target;if(i.dataset.rn===undefined||!cur)return;
   const r=(rgs[cur.id]||[]).find(v=>rk(v)===i.dataset.rn);if(r){r.name=i.value.trim()||r.name;LSset('rg_sun',rgs)}
 };
-$('#rall').onclick=()=>{if(cur)startAt(0,cur.dur)};
 
 /* 카운트다운 → 구간 재생·반복 */
 async function startAt(from,to){
-  const n=Math.max(1,Math.min(99,+$('#rn').value||1)),my=++tok;
+  const n=repN,my=++tok;
   rep=null;updRp();au.pause();
   for(const c of [3,2,1]){
     $('#cd').textContent=c;$('#cd').hidden=false;
