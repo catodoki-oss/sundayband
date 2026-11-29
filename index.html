@@ -536,24 +536,27 @@ let file,url,mono,E,H,dur=0,segs=[];
 const ad=$('#ad');
 $('#f').onchange=e=>{
   file=e.target.files[0];if(!file)return;mono=null;
-  if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(file);ad.src=url;$('#go').disabled=false;$('#mn').disabled=false;$('#man').hidden=true;tags=[];
+  if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(file);ad.src=url;ad.controls=true;ad.preload='metadata';ad.style.cssText='width:100%;margin-top:8px';$('#f').parentElement.after(ad);ad.onerror=()=>st('이 브라우저는 이 파일을 재생하지 못해요 (지원하지 않는 형식일 수 있어요)');$('#go').disabled=false;$('#mn').disabled=false;$('#man').hidden=true;tags=[];
 };
 const st=t=>$('#st').textContent=t;
 async function prep(){
   if(mono)return;
   st('파일 읽는 중…');await wait();
   const ab=await file.arrayBuffer(),AC=window.AudioContext||window.webkitAudioContext;
-  let buf=null;
-  for(const r of [22050,16000,11025,8000]){   // 메모리가 모자라면 낮은 음질로 자동 재시도
+  let buf=null;const errs=[];
+  for(const r of [22050,16000,11025,8000,0]){   // 실패하면 낮은 음질 → 기기 기본 설정 순으로 재시도
     try{
-      st(`디코딩 중… (${r/1000}kHz${r<22050?' · 메모리 절약 모드':''}) 1시간 파일은 1~2분 걸려요`);await wait();
-      const ctx=new AC({sampleRate:r});buf=await ctx.decodeAudioData(ab.slice(0));ctx.close();SR=r;break;
-    }catch(e){buf=null}
+      st(r?`디코딩 중… (${r/1000}kHz${r<22050?' · 메모리 절약 모드':''}) 1시간 파일은 1~2분 걸려요`:'디코딩 중… (기기 기본 설정으로 재시도)');await wait();
+      const ctx=r?new AC({sampleRate:r}):new AC();buf=await ctx.decodeAudioData(ab.slice(0));ctx.close();SR=buf.sampleRate;break;
+    }catch(e){buf=null;errs.push((r||'기본')+': '+((e&&e.name)||'')+' '+(((e&&e.message)||'')+'').slice(0,40))}
   }
-  if(!buf)throw new Error('이 파일을 읽지 못했어요. '+(isFinite(ad.duration)&&ad.duration>0?'재생은 되지만 분석 메모리가 부족해요. PC 크롬에서 하거나 녹음을 30분~1시간으로 나눠 주세요.':'브라우저가 이 파일 형식을 지원하지 않아요. mp3 또는 m4a(AAC)로 변환해 주세요.'));
-  F=Math.round(SR/100);FPS=SR/F;
-  const n=buf.length,c=buf.numberOfChannels;mono=new Float32Array(n);
-  for(let ch=0;ch<c;ch++){const d=buf.getChannelData(ch);for(let i=0;i<n;i++)mono[i]+=d[i]/c}
+  if(!buf){
+    const ok=isFinite(ad.duration)&&ad.duration>0;
+    throw new Error((ok?'재생은 되지만 분석용 디코딩이 실패했어요(메모리 부족 가능). 탭을 닫고 다시 열어 시도하거나 PC 크롬을 써 주세요.':'브라우저가 이 파일 형식을 읽지 못해요. mp3 또는 AAC m4a로 변환해 주세요.')+` [진단 ${(file.size/1048576).toFixed(0)}MB · ${file.type||'형식 불명'} · ${errs.join(' / ')}]`);
+  }
+  const f=SR>24000?Math.floor(SR/16000):1;SR=SR/f;F=Math.round(SR/100);FPS=SR/F;
+  const n=Math.floor(buf.length/f),c=buf.numberOfChannels;mono=new Float32Array(n);
+  for(let ch=0;ch<c;ch++){const d=buf.getChannelData(ch);for(let i=0;i<n;i++){let t=0;for(let k=0;k<f;k++)t+=d[i*f+k];mono[i]+=t/f/c}}
   dur=n/SR;
   st('소리 특징 계산 중…');await wait();
   const nf=Math.floor(n/F);E=new Float32Array(nf);H=new Float32Array(nf);
