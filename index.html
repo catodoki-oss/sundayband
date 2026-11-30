@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
+<link rel="icon" href="data:,">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>직장인 일요일 밴드</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
@@ -283,6 +284,10 @@ const LSset=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const mk=d=>{d=new Date(d);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
 let spd=1,rep=null,tok=0,lastPass=0,rm=null,pend={};
 let mkp=null,bms=LS('bm_sun',{}),rgs=LS('rg_sun',{}),gems=LS('gems_sun',[]),prac=LS('prac_sun',{});
+/* 예전 형식(숫자만 저장된) 책갈피/구간 기록 정리 */
+for(const k of Object.keys(bms))bms[k]=(bms[k]||[]).map((x,i)=>typeof x==='number'?{t:x,name:'책갈피 '+(i+1)}:x).filter(x=>x&&isFinite(x.t));
+for(const k of Object.keys(rgs))rgs[k]=(rgs[k]||[]).filter(r=>r&&isFinite(r.a)&&isFinite(r.b));
+LSset('bm_sun',bms);LSset('rg_sun',rgs);
 const RC=['#16a34a','#2563eb','#9333ea','#e11d48','#ea580c','#0891b2'];
 const GC={g:['#5be3a4','#1faa6e','초록'],y:['#ffe06b','#f0b400','노랑'],r:['#ff7a93','#e0204a','빨강']};
 const gem=(c,z)=>`<svg viewBox="0 0 24 24" width="${z||30}" height="${z||30}"><polygon points="12,2 21,9 12,22 3,9" fill="${GC[c][0]}" stroke="${GC[c][1]}" stroke-width="1.5" stroke-linejoin="round"/><polygon points="12,2 16,9 12,22 8,9" fill="#fff" opacity=".3"/></svg>`;
@@ -344,7 +349,7 @@ $('#bma').onclick=()=>{
 $('#bml').onclick=e=>{
   const b=e.target.closest('button');if(!b||!cur)return;
   if(b.dataset.bx!==undefined){bms[cur.id]=(bms[cur.id]||[]).filter(x=>x.t!==+b.dataset.bx);LSset('bm_sun',bms);renderBm()}
-  else if(b.dataset.bp!==undefined){cancelRep();au.currentTime=+b.dataset.bp;au.play()}
+  else if(b.dataset.bp!==undefined){if(!isFinite(+b.dataset.bp))return;cancelRep();au.currentTime=+b.dataset.bp;au.play()}
 };
 $('#bml').onchange=e=>{
   const i=e.target;if(i.dataset.bn===undefined||!cur)return;
