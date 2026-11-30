@@ -82,7 +82,7 @@ summary{color:var(--fg);font-size:14px;margin:8px 0;cursor:pointer}
   <div id="vL">
   <div class="card cal"><div class="ch"><button id="pm">‹</button><span id="mt"></span><button id="nx">›</button></div><div class="cg" id="cg"></div></div>
   <div class="card pad" id="gm"></div>
-  <div class="rw"><b id="dl" style="margin-left:4px"></b><button class="gh sm" id="stb" style="margin-left:auto">보관곡 모음</button></div>
+  <div class="rw"><b id="dl" style="margin-left:4px"></b><button class="gh sm" id="pla" style="margin-left:auto">전체재생</button><button class="gh sm" id="stb">보관곡 모음</button></div>
   <div class="card" id="ul"></div>
   </div>
   <div id="vR" hidden>
@@ -138,7 +138,7 @@ summary{color:var(--fg);font-size:14px;margin:8px 0;cursor:pointer}
     <div id="mk"></div>
     <input type="range" id="sl" min="0" max="1000" value="0">
     <div class="chips" id="sk"><button class="gh" data-d="-10">10초 전</button><button class="gh" data-d="-5">5초 전</button><button class="gh" data-d="5">5초 후</button><button class="gh" data-d="10">10초 후</button></div>
-    <div class="rw" style="justify-content:center;margin:8px 0 0"><span class="mut" id="rp"></span><button class="gh sm" id="rstop" hidden>반복 중지</button></div>
+    <div class="rw" style="justify-content:center;margin:8px 0 0"><span class="mut" id="rp"></span><button class="gh sm" id="rstop" hidden>반복 중지</button><button class="gh sm" id="qp" hidden>이전 곡</button><button class="gh sm" id="qn" hidden>다음 곡</button></div>
   </div>
   <details id="tools" open><summary></summary>
     <div class="mut" style="margin-top:14px">재생 속도</div>
@@ -214,7 +214,7 @@ async function ensureSpace(need){
 }
 
 /* 이용자 화면 (달력) */
-let ym=new Date(),selD=null,starMode=false;
+let queue=null,qi=0,ym=new Date(),selD=null,starMode=false;
 const vis=()=>songs.filter(s=>s.visible!==false);
 function renderU(){
   if(!selD||!vis().some(s=>s.date===selD)){const ds=vis().map(s=>s.date).sort();selD=ds[ds.length-1]||null;if(selD)ym=new Date(selD+'T00:00:00')}
@@ -240,6 +240,9 @@ $('#pm').onclick=()=>{ym=new Date(ym.getFullYear(),ym.getMonth()-1,1);drawCal()}
 $('#nx').onclick=()=>{ym=new Date(ym.getFullYear(),ym.getMonth()+1,1);drawCal()};
 $('#cg').onclick=e=>{const b=e.target.closest('button[data-d]');if(!b)return;selD=b.dataset.d;starMode=false;drawCal();drawU()};
 $('#stb').onclick=()=>{starMode=!starMode;drawCal();drawU()};
+const curList=()=>vis().filter(s=>starMode?s.stars>0:s.date===selD).sort((a,b)=>(a.created||0)-(b.created||0));
+function playQ(){play(queue[qi])}
+$('#pla').onclick=()=>{const l=curList();if(!l.length)return toast('재생할 곡이 없어요');queue=l;qi=0;playQ()};
 $('#ul').onclick=async e=>{
   const r=e.target.closest('.row');if(!r)return;const s=songs.find(x=>x.id===r.dataset.id);if(!s)return;
   if(e.target.closest('.star')){
@@ -249,14 +252,14 @@ $('#ul').onclick=async e=>{
     drawU();
     try{await updateDoc(doc(db,'songs',s.id),{stars:increment(on?1:-1)})}catch(x){alert('별표 저장 실패')}
     return}
-  play(s);
+  queue=null;play(s);
 };
 
 /* 플레이어 */
 const au=$('#au');
 const blobs={};
 async function play(s){
-  cur=s;$('#bt').textContent=s.name;$('#bar').hidden=false;lockBody(true);cancelRep();mkp=null;renderBm();track(s,'plays');
+  cur=s;$('#bt').textContent=s.name+(queue?` (${qi+1}/${queue.length})`:'');$('#bar').hidden=false;lockBody(true);$('#qp').hidden=$('#qn').hidden=!queue;cancelRep();mkp=null;renderBm();track(s,'plays');
   if(s.store==='fs'){
     const bk=(s.col||'songs')+s.id;if(!blobs[bk]){
       $('#tm').textContent='불러오는 중…';
@@ -299,7 +302,7 @@ function award(c){gems.push({c,t:Date.now(),n:cur?cur.name:''});LSset('gems_sun'
 
 /* 재생 닫기 / 속도 / ±10초 / 반복 횟수 */
 function lockBody(v){document.body.style.overflow=v?'hidden':''}
-$('#bx').onclick=()=>{cancelRep();au.pause();cur=null;$('#bar').hidden=true;lockBody(false)};
+$('#bx').onclick=()=>{queue=null;cancelRep();au.pause();cur=null;$('#bar').hidden=true;lockBody(false)};
 function markSpd(){document.querySelectorAll('#spd button').forEach(b=>b.classList.toggle('on',+b.dataset.sp===spd))}
 $('#spd').onclick=e=>{const b=e.target.closest('button');if(!b)return;spd=+b.dataset.sp;au.defaultPlaybackRate=spd;au.playbackRate=spd;markSpd()};
 $('#sk').onclick=e=>{const b=e.target.closest('button');if(!b||!cur)return;au.currentTime=Math.max(0,Math.min(cur.dur,au.currentTime+(+b.dataset.d)))};
@@ -397,7 +400,12 @@ function repLoop(){
   if((au.currentTime>=rep.to-0.08&&!au.paused)||au.ended)pass();
   requestAnimationFrame(repLoop);
 }
-au.onended=()=>{if(rep)pass()};
+au.onended=()=>{
+  if(rep){pass();return}
+  if(queue){if(qi<queue.length-1){qi++;playQ()}else{queue=null;$('#qp').hidden=$('#qn').hidden=true;toast('전체재생이 끝났어요')}}
+};
+$('#qn').onclick=()=>{if(queue&&qi<queue.length-1){qi++;playQ()}};
+$('#qp').onclick=()=>{if(!queue)return;if(au.currentTime>3||qi===0)au.currentTime=0;else{qi--;playQ()}};
 au.onloadedmetadata=()=>{if(cur&&!cur.dur&&isFinite(au.duration))cur.dur=au.duration;renderMk()};
 markSpd();
 
@@ -479,7 +487,7 @@ function renderR(){
   $('#rl').innerHTML=l.length?l.map(x=>`<div class="row" data-id="${x.id}"><button class="pl">▶</button><div class="gr"><b>${esc(x.name)}</b><div class="mut">${fmt(x.dur)}</div></div></div>`).join(''):`<div class="pad mut">${refs.length?'검색 결과가 없어요':'아직 올라온 음원이 없어요. 올리기 탭에서 mp3를 올려 주세요'}</div>`;
 }
 $('#rsq').oninput=renderR;
-$('#rl').onclick=e=>{const r=e.target.closest('.row');if(!r)return;const x=refs.find(v=>v.id===r.dataset.id);if(x)play(x)};
+$('#rl').onclick=e=>{const r=e.target.closest('.row');if(!r)return;const x=refs.find(v=>v.id===r.dataset.id);if(x){queue=null;play(x)}};
 function renderRM(){
   $('#rml').innerHTML=refs.length?[...refs].sort((a,b)=>(b.created||0)-(a.created||0)).map(x=>`<div class="row" data-id="${x.id}"><div class="gr"><input class="nm" value="${esc(x.name)}"><div class="mut">${fmt(x.dur)} · ${(x.size/1048576).toFixed(1)}MB</div></div><button class="gh sm dl">삭제</button></div>`).join(''):'<div class="pad mut">올라간 음원이 없어요</div>';
 }
